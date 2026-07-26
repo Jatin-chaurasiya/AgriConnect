@@ -1,19 +1,24 @@
 import React from "react";
 
-const CropPlannerSection = ({ cropPlanner }) => {
+const CropPlannerSection = ({ cropPlanner,onDownload }) => {
   if (!cropPlanner) return null;
 
   return (
     <div className="planner-section mt-5">
+      <div className="d-flex justify-content-between align-items-start mb-5">
+        <div></div>
 
-      <div className="text-center mb-5">
-        <h2 className="fw-bold text-success">
-          🌾 AI Crop Planner
-        </h2>
+        <div className="text-center">
+          <h2 className="fw-bold text-success">🌾 AI Crop Planner</h2>
 
-        <p className="text-muted">
-          Complete cultivation guide for {cropPlanner.cropName}
-        </p>
+          <p className="text-muted">
+            Complete cultivation guide for {cropPlanner.cropName}
+          </p>
+        </div>
+
+        <button className="btn btn-danger shadow" onClick={onDownload}>
+          📄 Download PDF
+        </button>
       </div>
 
       {/* ================= Crop Information ================= */}
@@ -25,7 +30,6 @@ const CropPlannerSection = ({ cropPlanner }) => {
 
         <div className="card-body">
           <div className="row">
-
             <div className="col-md-6 mb-3">
               <strong>Crop Name</strong>
               <p>{cropPlanner.cropName}</p>
@@ -75,7 +79,6 @@ const CropPlannerSection = ({ cropPlanner }) => {
               <strong>Description</strong>
               <p>{cropPlanner.description}</p>
             </div>
-
           </div>
         </div>
       </div>
@@ -83,7 +86,6 @@ const CropPlannerSection = ({ cropPlanner }) => {
       {/* ================= Financial Summary ================= */}
 
       <div className="row mb-4">
-
         <div className="col-md-4 mb-3">
           <div className="card text-center border-0 shadow-sm bg-warning">
             <div className="card-body">
@@ -110,23 +112,18 @@ const CropPlannerSection = ({ cropPlanner }) => {
             </div>
           </div>
         </div>
-
       </div>
 
       {/* ================= Seed Information ================= */}
 
       <div className="card shadow-sm border-0 mb-4">
-
         <div className="card-header bg-success text-white">
           🌱 Seed Information
         </div>
 
         <div className="card-body table-responsive">
-
           <table className="table table-bordered table-hover">
-
             <thead className="table-success">
-
               <tr>
                 <th>Variety</th>
                 <th>Seed Rate</th>
@@ -134,15 +131,11 @@ const CropPlannerSection = ({ cropPlanner }) => {
                 <th>Germination</th>
                 <th>Approx Cost</th>
               </tr>
-
             </thead>
 
             <tbody>
-
               {cropPlanner.seeds?.map((seed) => (
-
                 <tr key={seed.id}>
-
                   <td>{seed.variety}</td>
 
                   <td>{seed.seedRate}</td>
@@ -152,33 +145,23 @@ const CropPlannerSection = ({ cropPlanner }) => {
                   <td>{seed.germination}</td>
 
                   <td>₹ {seed.approxCost}</td>
-
                 </tr>
-
               ))}
-
             </tbody>
-
           </table>
-
         </div>
-
       </div>
 
       {/* ================= Cost Details ================= */}
 
       <div className="card shadow-sm border-0 mb-4">
-
         <div className="card-header bg-primary text-white">
           💰 Cost Breakdown
         </div>
 
         <div className="card-body table-responsive">
-
           <table className="table table-bordered">
-
             <thead className="table-primary">
-
               <tr>
                 <th>Region</th>
                 <th>Seeds</th>
@@ -189,15 +172,11 @@ const CropPlannerSection = ({ cropPlanner }) => {
                 <th>Harvest</th>
                 <th>Total</th>
               </tr>
-
             </thead>
 
             <tbody>
-
               {cropPlanner.costs?.map((cost) => (
-
                 <tr key={cost.id}>
-
                   <td>{cost.state}</td>
 
                   <td>₹ {cost.seedCost}</td>
@@ -212,36 +191,22 @@ const CropPlannerSection = ({ cropPlanner }) => {
 
                   <td>₹ {cost.harvestingCost}</td>
 
-                  <td className="fw-bold">
-                    ₹ {cost.totalCost}
-                  </td>
-
+                  <td className="fw-bold">₹ {cost.totalCost}</td>
                 </tr>
-
               ))}
-
             </tbody>
-
           </table>
-
         </div>
-
       </div>
 
       {/* ================= Yield ================= */}
 
       <div className="card shadow-sm border-0">
-
-        <div className="card-header bg-dark text-white">
-          📈 Yield Details
-        </div>
+        <div className="card-header bg-dark text-white">📈 Yield Details</div>
 
         <div className="card-body table-responsive">
-
           <table className="table table-bordered">
-
             <thead className="table-dark">
-
               <tr>
                 <th>Region</th>
                 <th>Yield</th>
@@ -249,46 +214,30 @@ const CropPlannerSection = ({ cropPlanner }) => {
                 <th>Income</th>
                 <th>Profit</th>
               </tr>
-
             </thead>
 
             <tbody>
-
               {cropPlanner.yields?.map((yieldData) => (
-
                 <tr key={yieldData.id}>
-
                   <td>{yieldData.state}</td>
 
                   <td>
-                    {yieldData.expectedYield}{" "}
-                    {yieldData.yieldUnit}
+                    {yieldData.expectedYield} {yieldData.yieldUnit}
                   </td>
 
-                  <td>
-                    ₹ {yieldData.marketPrice}
-                  </td>
+                  <td>₹ {yieldData.marketPrice}</td>
 
-                  <td>
-                    ₹ {yieldData.expectedIncome}
-                  </td>
+                  <td>₹ {yieldData.expectedIncome}</td>
 
                   <td className="text-success fw-bold">
                     ₹ {yieldData.expectedProfit}
                   </td>
-
                 </tr>
-
               ))}
-
             </tbody>
-
           </table>
-
         </div>
-
       </div>
-
     </div>
   );
 };

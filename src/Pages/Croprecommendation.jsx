@@ -12,16 +12,13 @@ const CropRecommendation = () => {
     dispatch,
     handleSubmit,
     handleCropPlanner,
+    handleDownloadPlanner,
+    handleDownloadGuide,
     handleReset,
   } = useCropRecommendation();
 
-  const {
-    formData,
-    loading,
-    recommendedCrop,
-    plannerLoading,
-    cropPlanner,
-  } = state;
+  const { formData, loading, recommendedCrop, plannerLoading, cropPlanner } =
+    state;
 
   // planner | guide
   const [activeView, setActiveView] = useState("planner");
@@ -36,18 +33,13 @@ const CropRecommendation = () => {
 
   return (
     <>
-      <section
-        className="hero-section"
-        style={{ backgroundColor: "#2D5016" }}
-      >
+      <section className="hero-section" style={{ backgroundColor: "#2D5016" }}>
         <div className="container text-center">
           <h1 className="display-4 fw-bold text-white mb-3">
             {t("cropRecommendation.title")}
           </h1>
 
-          <p className="lead text-white">
-            {t("cropRecommendation.subtitle")}
-          </p>
+          <p className="lead text-white">{t("cropRecommendation.subtitle")}</p>
         </div>
       </section>
 
@@ -73,9 +65,7 @@ const CropRecommendation = () => {
                     value={formData[field]}
                     onChange={handleChange}
                     className="form-control"
-                    placeholder={t(
-                      `cropRecommendation.${field}Placeholder`
-                    )}
+                    placeholder={t(`cropRecommendation.${field}Placeholder`)}
                     required
                   />
                 </div>
@@ -111,7 +101,7 @@ const CropRecommendation = () => {
                     🌱{" "}
                     {t(
                       `crops.${recommendedCrop.toLowerCase()}`,
-                      recommendedCrop
+                      recommendedCrop,
                     )}
                   </h3>
 
@@ -125,7 +115,6 @@ const CropRecommendation = () => {
             {/* Buttons */}
 
             <div className="text-center mt-4">
-
               <button
                 className="btn btn-warning btn-lg me-3"
                 onClick={() => {
@@ -147,13 +136,9 @@ const CropRecommendation = () => {
                 📖 Cultivation Guide
               </button>
 
-              <button
-                onClick={handleReset}
-                className="btn btn-success btn-lg"
-              >
+              <button onClick={handleReset} className="btn btn-success btn-lg">
                 {t("cropRecommendation.startNewRecommendation")}
               </button>
-
             </div>
           </div>
         )}
@@ -161,11 +146,14 @@ const CropRecommendation = () => {
         {/* ================= Dynamic View ================= */}
 
         {activeView === "planner" && cropPlanner && (
-          <CropPlannerSection cropPlanner={cropPlanner} />
+          <CropPlannerSection
+            cropPlanner={state.cropPlanner}
+            onDownload={handleDownloadPlanner}
+          />
         )}
 
         {activeView === "guide" && cropPlanner && (
-          <CultivationGuide cropPlanner={cropPlanner} />
+          <CultivationGuide cropPlanner={cropPlanner} onDownload={handleDownloadGuide}/>
         )}
       </div>
 

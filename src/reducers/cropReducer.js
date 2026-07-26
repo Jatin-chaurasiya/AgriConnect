@@ -14,6 +14,10 @@ export const initialState = {
   plannerLoading: false,
   cropPlanner: null,
   plannerError: null,
+
+  pdfLoading: false,
+  pdfSuccess: false,
+  pdfError: null,
 };
 
 export const cropReducer = (state, action) => {
@@ -61,6 +65,30 @@ export const cropReducer = (state, action) => {
         plannerLoading: false,
         cropPlanner: null,
         plannerError: action.payload,
+      };
+
+    case "PDF_REQUEST":
+      return {
+        ...state,
+        pdfLoading: true,
+        pdfSuccess: false,
+        pdfError: null,
+      };
+
+    case "PDF_SUCCESS":
+      return {
+        ...state,
+        pdfLoading: false,
+        pdfSuccess: true,
+        pdfError: null,
+      };
+
+    case "PDF_FAILURE":
+      return {
+        ...state,
+        pdfLoading: false,
+        pdfSuccess: false,
+        pdfError: action.payload,
       };
     case "RESET":
       return initialState;

@@ -4,13 +4,26 @@ import IrrigationTimeline from "./Guide/IrrigationTimeline";
 import DiseaseCards from "./Guide/DiseaseCards";
 import CropCalendar from "./Guide/CropCalendar";
 
-const CultivationGuide = ({ cropPlanner }) => {
+const CultivationGuide = ({ cropPlanner, onDownload }) => {
   const [activeTab, setActiveTab] = useState("fertilizer");
 
   return (
     <div className="card shadow mt-5">
-      <div className="card-header bg-success text-white text-center">
+      <div className="card-header bg-success text-white d-flex justify-content-between align-items-center">
+        <div style={{ width: "170px" }}></div>
+
         <h3 className="mb-0">🌾 Cultivation Guide</h3>
+
+        <button
+          className="btn btn-danger"
+          onClick={onDownload}
+          onClick={() => {
+            console.log("Download Clicked");
+            onDownload();
+          }}
+        >
+          📄 Download Guide
+        </button>
       </div>
 
       <div className="card-body">

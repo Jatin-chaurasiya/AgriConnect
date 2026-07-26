@@ -1,20 +1,15 @@
 import { useReducer, useCallback } from "react";
 import { toast } from "react-toastify";
-import { getCropPlanner } from "./cropPlannerApi";
 import {
-  cropReducer,
-  initialState,
-} from "../reducers/cropReducer";
-import {
-  BASE_URL,
-  API_ENDPOINTS,
-} from "../Util/apiEndPoints";
+  getCropPlanner,
+  downloadCropPlanner,
+  downloadCultivationGuide,
+} from "./cropPlannerApi";
+import { cropReducer, initialState } from "../reducers/cropReducer";
+import { BASE_URL, API_ENDPOINTS } from "../Util/apiEndPoints";
 
 export const useCropRecommendation = () => {
-  const [state, dispatch] = useReducer(
-    cropReducer,
-    initialState
-  );
+  const [state, dispatch] = useReducer(cropReducer, initialState);
 
   // ================= Crop Recommendation =================
 
@@ -54,7 +49,7 @@ export const useCropRecommendation = () => {
               ph: Number(state.formData.ph),
               rainfall: Number(state.formData.rainfall),
             }),
-          }
+          },
         );
 
         if (!response.ok) {
@@ -72,9 +67,7 @@ export const useCropRecommendation = () => {
       } catch (error) {
         console.error(error);
 
-        toast.error(
-          error.message || "Failed to get crop recommendation."
-        );
+        toast.error(error.message || "Failed to get crop recommendation.");
       } finally {
         dispatch({
           type: "SET_LOADING",
@@ -82,7 +75,7 @@ export const useCropRecommendation = () => {
         });
       }
     },
-    [state.formData]
+    [state.formData],
   );
 
   // ================= Crop Planner =================
@@ -100,10 +93,7 @@ export const useCropRecommendation = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const planner = await getCropPlanner(
-        state.recommendedCrop,
-        token
-      );
+      const planner = await getCropPlanner(state.recommendedCrop, token);
 
       dispatch({
         type: "PLANNER_SUCCESS",
@@ -116,17 +106,120 @@ export const useCropRecommendation = () => {
 
       dispatch({
         type: "PLANNER_FAILURE",
-        payload:
-          error.response?.data?.message ||
-          error.message,
+        payload: error.response?.data?.message || error.message,
       });
 
       toast.error(
-        error.response?.data?.message ||
-          "Failed to generate crop planner."
+        error.response?.data?.message || "Failed to generate crop planner.",
       );
     }
   }, [state.recommendedCrop]);
+
+  // ================= Download Crop Planner PDF =================
+
+  const handleDownloadPlanner = useCallback(async () => {
+    if (!state.cropPlanner) {
+      toast.warning("Please generate crop planner first.");
+      return;
+    }
+
+    dispatch({
+      type: "PDF_REQUEST",
+    });
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const pdf = await downloadCropPlanner(state.cropPlanner.cropName, token);
+
+      const url = window.URL.createObjectURL(
+        new Blob([pdf], { type: "application/pdf" }),
+      );
+
+      const link = document.createElement("a");
+
+      link.href = url;
+
+      link.download = `${state.cropPlanner.cropName}-Crop-Planner.pdf`;
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+
+      dispatch({
+        type: "PDF_SUCCESS",
+      });
+
+      toast.success("Planner downloaded successfully.");
+    } catch (error) {
+      console.error(error);
+
+      dispatch({
+        type: "PDF_FAILURE",
+        payload: error.response?.data?.message || error.message,
+      });
+
+      toast.error(
+        error.response?.data?.message || "Failed to download planner.",
+      );
+    }
+  }, [state.cropPlanner]);
+  const handleDownloadGuide = useCallback(async () => {
+    if (!state.cropPlanner) {
+      toast.warning("Please generate cultivation guide first.");
+      return;
+    }
+
+    dispatch({
+      type: "PDF_REQUEST",
+    });
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const pdf = await downloadCultivationGuide(
+        state.cropPlanner.cropName,
+        token,
+      );
+
+      const url = window.URL.createObjectURL(
+        new Blob([pdf], {
+          type: "application/pdf",
+        }),
+      );
+
+      const link = document.createElement("a");
+
+      link.href = url;
+
+      link.download = `${state.cropPlanner.cropName}-Cultivation-Guide.pdf`;
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+
+      dispatch({
+        type: "PDF_SUCCESS",
+      });
+
+      toast.success("Cultivation Guide downloaded.");
+    } catch (error) {
+      dispatch({
+        type: "PDF_FAILURE",
+        payload: error.message,
+      });
+
+      toast.error("Failed to download guide.");
+    }
+  }, [state.cropPlanner]);
 
   // ================= Reset =================
 
@@ -141,6 +234,8 @@ export const useCropRecommendation = () => {
     dispatch,
     handleSubmit,
     handleCropPlanner,
+    handleDownloadPlanner,
+    handleDownloadGuide,
     handleReset,
   };
 };
