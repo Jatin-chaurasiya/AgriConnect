@@ -15,6 +15,7 @@ import BookService from "../Pages/BookService";
 import MyBooking from "../Pages/MyBooking";
 import BookingModal from "../Components/BookingModal";
 import GovernmentSchemes from "../Pages/GovernmentSchemes";
+import DiseasePrediction from "../Pages/DiseasePrediction";
 
 import ProtectedRoute from "../Components/ProtectedRoute";
 import SchemeDetailsModal from "../Components/SchemeDetailsModal";
@@ -40,7 +41,7 @@ const FarmerRoutes = () => (
     <Route path="/Locationweather" element={<Locationweather />} />
 
     <Route path="/Croprecommendation" element={<CropRecommendation />} />
-
+    <Route path="/DiseasePrediction" element={<DiseasePrediction />} />
     <Route path="/knowledgehub" element={<KnowledgeHub />} />
 
     <Route

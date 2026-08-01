@@ -46,6 +46,11 @@ const MainNav = () => {
       translationKey: "navbar.cropRecommendation",
     },
     {
+      path: "/DiseasePrediction",
+      icon: "fa-robot",
+      translationKey: "navbar.diseasePrediction",
+    },
+    {
       path: "/knowledgehub",
       icon: "fa-book",
       translationKey: "navbar.knowledgeHub",
