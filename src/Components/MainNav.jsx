@@ -12,7 +12,6 @@ const MainNav = () => {
   const role = user?.role || "FARMER";
 
   useEffect(() => {
-    // Restore scroll position after navigation
     const savedScroll = sessionStorage.getItem("leafNavScroll");
     if (savedScroll && navRef.current) {
       navRef.current.scrollLeft = parseInt(savedScroll, 10);
