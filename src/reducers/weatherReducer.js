@@ -5,13 +5,20 @@ export const initialState = {
   village: "",
   cities: [],
   loading: false,
+
+  currentWeather: null,
+
   weatherData: null,
 };
 
 export const weatherReducer = (state, action) => {
   switch (action.type) {
+
     case "SET_STATES":
-      return { ...state, statesData: action.payload };
+      return {
+        ...state,
+        statesData: action.payload,
+      };
 
     case "SET_STATE":
       return {
@@ -22,21 +29,45 @@ export const weatherReducer = (state, action) => {
       };
 
     case "SET_CITY":
-      return { ...state, selectedCity: action.payload };
+      return {
+        ...state,
+        selectedCity: action.payload,
+      };
 
     case "SET_VILLAGE":
-      return { ...state, village: action.payload };
+      return {
+        ...state,
+        village: action.payload,
+      };
 
     case "SET_LOADING":
-      return { ...state, loading: action.payload };
+      return {
+        ...state,
+        loading: action.payload,
+      };
 
+    // Auto Current Location Weather
+    case "SET_CURRENT_WEATHER":
+      return {
+        ...state,
+        currentWeather: action.payload,
+      };
+
+    // Manual Search Weather
     case "SET_WEATHER":
-      return { ...state, weatherData: action.payload };
+      return {
+        ...state,
+        weatherData: action.payload,
+      };
 
     case "RESET":
       return {
-        ...initialState,
-        statesData: state.statesData,
+        ...state,
+        selectedState: "",
+        selectedCity: "",
+        village: "",
+        cities: [],
+        weatherData: null,
       };
 
     default:
