@@ -17,13 +17,8 @@ const CropRecommendation = () => {
     handleReset,
   } = useCropRecommendation();
 
-  const {
-    formData,
-    loading,
-    recommendedCrop,
-    plannerLoading,
-    cropPlanner,
-  } = state;
+  const { formData, loading, recommendedCrop, plannerLoading, cropPlanner } =
+    state;
 
   const [activeView, setActiveView] = useState("planner");
 
@@ -38,49 +33,43 @@ const CropRecommendation = () => {
   return (
     <>
       {/* ================= HERO ================= */}
-      <section
-        className="hero-section"
-        style={{ backgroundColor: "#2D5016" }}
-      >
+
+      <section className="hero-section" style={{ backgroundColor: "#2D5016" }}>
         <div className="container text-center">
           <h1 className="display-5 fw-bold text-white mb-3">
             🌱 AI Crop Recommendation
           </h1>
 
           <p className="lead text-white mb-0">
-            Get the most suitable crop based on your farm location,
-            soil and current environmental conditions.
+            Get the most suitable crop based on your farm location, soil and
+            farming conditions.
           </p>
         </div>
       </section>
 
       <div className="container my-5">
-
         {/* ================= FARM DETAILS ================= */}
-        <div className="recommendation-form">
 
+        <div className="recommendation-form">
           <div className="text-center mb-4">
             <h2 className="fw-bold" style={{ color: "#2D5016" }}>
               🌾 Tell Us About Your Farm
             </h2>
 
-            <p className="text-muted">
-              Select your farm location and farming conditions
+            <p className="text-muted mb-0">
+              Provide your farm location and basic farming conditions.
             </p>
           </div>
 
           {/* ================= LOCATION ================= */}
-          <div className="section-title">
-            📍 Farm Location
-          </div>
+
+          <div className="section-title">📍 Farm Location</div>
 
           <div className="row">
-
             {/* STATE */}
+
             <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">
-                State
-              </label>
+              <label className="form-label fw-semibold">State</label>
 
               <select
                 name="state"
@@ -107,19 +96,18 @@ const CropRecommendation = () => {
                   "Telangana",
                   "Uttar Pradesh",
                   "West Bengal",
-                ].map((state) => (
-                  <option key={state} value={state}>
-                    {state}
+                ].map((item) => (
+                  <option key={item} value={item}>
+                    {item}
                   </option>
                 ))}
               </select>
             </div>
 
             {/* DISTRICT */}
+
             <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">
-                District
-              </label>
+              <label className="form-label fw-semibold">District</label>
 
               <input
                 type="text"
@@ -130,13 +118,14 @@ const CropRecommendation = () => {
                 placeholder="Enter district"
                 required
               />
+
+              <small className="text-muted">Example: Nagaon</small>
             </div>
 
             {/* VILLAGE */}
+
             <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">
-                Village
-              </label>
+              <label className="form-label fw-semibold">Village</label>
 
               <input
                 type="text"
@@ -148,52 +137,45 @@ const CropRecommendation = () => {
               />
 
               <small className="text-muted">
-                Used only for location-specific weather.
+                Used for more location-specific weather data.
               </small>
             </div>
           </div>
 
-          {/* ================= WEATHER INFO ================= */}
+          {/* ================= AUTOMATIC WEATHER ================= */}
+
           <div className="weather-info-box mt-2 mb-4">
-
             <div className="d-flex align-items-start">
-
-              <div className="weather-icon">
-                🌦️
-              </div>
+              <div className="weather-icon">🌦️</div>
 
               <div>
                 <h6 className="fw-bold mb-1">
-                  Automatic Weather Data
+                  Weather Data — Automatically Retrieved
                 </h6>
 
-                <p className="mb-0 text-muted">
-                  Temperature and humidity are automatically fetched
-                  using your selected State, District and Village for
-                  better location-specific accuracy.
+                <p className="text-muted mb-1">
+                  Temperature and humidity will be automatically fetched from
+                  the Weather API using your selected location.
                 </p>
 
                 <small className="text-muted">
-                  Village is used only for weather data and is not
-                  directly used by the crop recommendation model.
+                  State, district and village help identify the location.
+                  Village is used for weather lookup and does not directly act
+                  as a crop-model feature.
                 </small>
               </div>
-
             </div>
           </div>
 
-          {/* ================= FARM CONDITIONS ================= */}
-          <div className="section-title">
-            🌱 Farming Conditions
-          </div>
+          {/* ================= FARMING CONDITIONS ================= */}
+
+          <div className="section-title">🌱 Farming Conditions</div>
 
           <div className="row">
-
             {/* SEASON */}
+
             <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">
-                Season
-              </label>
+              <label className="form-label fw-semibold">Season</label>
 
               <select
                 name="season"
@@ -206,31 +188,27 @@ const CropRecommendation = () => {
                 <option value="Kharif">Kharif</option>
                 <option value="Rabi">Rabi</option>
                 <option value="Zaid">Zaid</option>
-                <option value="Spring">Spring</option>
-                <option value="Autumn">Autumn</option>
-                <option value="Annual">Annual</option>
               </select>
             </div>
 
-            {/* SOIL */}
+            {/* SOIL TYPE */}
+
             <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">
-                Soil Type
-              </label>
+              <label className="form-label fw-semibold">Soil Type</label>
 
               <select
-                name="soil_type"
-                value={formData.soil_type}
+                name="soilType"
+                value={formData.soilType}
                 onChange={handleChange}
                 className="form-select"
                 required
               >
                 <option value="">Select Soil Type</option>
                 <option value="Clay">Clay</option>
-                <option value="Clay Loam">Clay Loam</option>
                 <option value="Loamy">Loamy</option>
                 <option value="Sandy">Sandy</option>
                 <option value="Sandy Loam">Sandy Loam</option>
+                <option value="Clay Loam">Clay Loam</option>
                 <option value="Black">Black</option>
                 <option value="Red">Red</option>
                 <option value="Alluvial">Alluvial</option>
@@ -239,10 +217,9 @@ const CropRecommendation = () => {
             </div>
 
             {/* IRRIGATION */}
+
             <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">
-                Irrigation
-              </label>
+              <label className="form-label fw-semibold">Irrigation</label>
 
               <select
                 name="irrigation"
@@ -259,14 +236,13 @@ const CropRecommendation = () => {
             </div>
 
             {/* PREVIOUS CROP */}
+
             <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">
-                Previous Crop
-              </label>
+              <label className="form-label fw-semibold">Previous Crop</label>
 
               <select
-                name="previous_crop"
-                value={formData.previous_crop}
+                name="previousCrop"
+                value={formData.previousCrop}
                 onChange={handleChange}
                 className="form-select"
                 required
@@ -277,17 +253,14 @@ const CropRecommendation = () => {
                   "Rice",
                   "Wheat",
                   "Maize",
+                  "Jute",
                   "Soybean",
                   "Groundnut",
                   "Mustard",
                   "Gram",
-                  "Pulses",
                   "Potato",
-                  "Tomato",
-                  "Onion",
                   "Cotton",
                   "Sugarcane",
-                  "Vegetables",
                   "Other",
                 ].map((crop) => (
                   <option key={crop} value={crop}>
@@ -296,64 +269,45 @@ const CropRecommendation = () => {
                 ))}
               </select>
             </div>
-
           </div>
 
-          {/* ================= AUTO VALUES ================= */}
-          <div className="auto-data-section mt-3">
+          {/* ================= AUTOMATIC DATA ================= */}
 
-            <h6 className="fw-bold mb-3">
-              ⚡ Automatically Retrieved Data
-            </h6>
+          <div className="auto-data-section mt-3">
+            <h6 className="fw-bold mb-3">⚡ Automatically Retrieved Data</h6>
 
             <div className="row">
-
-              <div className="col-md-4">
+              <div className="col-md-4 mb-2">
                 <div className="auto-data-card">
                   <span>🌡️ Temperature</span>
-                  <strong>
-                    {formData.temperature
-                      ? `${formData.temperature} °C`
-                      : "Auto"}
-                  </strong>
+                  <strong>Auto</strong>
                 </div>
               </div>
 
-              <div className="col-md-4">
+              <div className="col-md-4 mb-2">
                 <div className="auto-data-card">
                   <span>💧 Humidity</span>
-                  <strong>
-                    {formData.humidity
-                      ? `${formData.humidity} %`
-                      : "Auto"}
-                  </strong>
+                  <strong>Auto</strong>
                 </div>
               </div>
 
-              <div className="col-md-4">
+              <div className="col-md-4 mb-2">
                 <div className="auto-data-card">
                   <span>🌧️ Rainfall</span>
-                  <strong>
-                    {formData.rainfall
-                      ? `${formData.rainfall} mm`
-                      : "Auto"}
-                  </strong>
+                  <strong>Auto</strong>
                 </div>
               </div>
-
             </div>
 
             <small className="text-muted d-block mt-2">
-              Temperature & humidity are fetched from the Weather API.
-              Rainfall is automatically obtained from district-level
-              rainfall data.
+              Temperature & humidity are fetched from the Weather API. Rainfall
+              is automatically retrieved from district-level rainfall data.
             </small>
-
           </div>
 
           {/* ================= SUBMIT ================= */}
-          <div className="text-center mt-5">
 
+          <div className="text-center mt-5">
             <button
               type="button"
               onClick={handleSubmit}
@@ -364,84 +318,108 @@ const CropRecommendation = () => {
                 ? "Analyzing Farm Conditions..."
                 : "🌱 Get Crop Recommendation"}
             </button>
-
           </div>
-
         </div>
 
-        {/* ================= RECOMMENDATION ================= */}
+        {/* ================= RECOMMENDATION RESULT ================= */}
 
-        {recommendedCrop && (
+        {recommendedCrop?.recommendations?.length > 0 && (
           <div className="result-section mt-5">
+            <div className="text-center mb-4">
+              <div style={{ fontSize: "45px" }}>🌱</div>
 
-            <div className="text-center">
+              <h2 className="fw-bold mb-2">Recommended Crops</h2>
 
-              <div className="recommended-icon">
-                🌱
-              </div>
-
-              <h2 className="fw-bold mb-2">
-                Recommended Crop
-              </h2>
-
-              <div className="crop-card mx-auto">
-
-                <h3
-                  className="fw-bold mb-3"
-                  style={{ color: "#2D5016" }}
-                >
-                  {t(
-                    `crops.${recommendedCrop.toLowerCase()}`,
-                    recommendedCrop
-                  )}
-                </h3>
-
-                <span className="badge bg-success fs-6 px-3 py-2">
-                  Highly Suitable
-                </span>
-
-              </div>
-
-              {/* ================= ACTIONS ================= */}
-
-              <div className="mt-4">
-
-                <button
-                  className="btn btn-warning btn-lg me-2"
-                  onClick={() => {
-                    setActiveView("planner");
-                    handleCropPlanner();
-                  }}
-                  disabled={plannerLoading}
-                >
-                  {plannerLoading
-                    ? "Generating Crop Plan..."
-                    : "🌾 Get Crop Planner"}
-                </button>
-
-                <button
-                  className="btn btn-primary btn-lg me-2"
-                  onClick={() => setActiveView("guide")}
-                  disabled={!cropPlanner}
-                >
-                  📖 Cultivation Guide
-                </button>
-
-                <button
-                  onClick={handleReset}
-                  className="btn btn-success btn-lg"
-                >
-                  🔄 New Recommendation
-                </button>
-
-              </div>
-
+              <p className="text-muted">
+                Based on your farm conditions, these crops are most suitable.
+              </p>
             </div>
 
+            <div className="row justify-content-center g-4">
+              {recommendedCrop.recommendations.map((item, index) => (
+                <div className="col-md-4" key={item.crop}>
+                  <div
+                    className={`crop-recommendation-card ${
+                      index === 0 ? "best-crop" : ""
+                    }`}
+                  >
+                    {/* Rank */}
+
+                    <div className="crop-rank">#{index + 1}</div>
+
+                    {/* Crop */}
+
+                    <div className="text-center">
+                      <div className="crop-icon">
+                        {index === 0 ? "🌾" : "🌱"}
+                      </div>
+
+                      <h3 className="fw-bold mb-2" style={{ color: "#2D5016" }}>
+                        {t(`crops.${item.crop.toLowerCase()}`, item.crop)}
+                      </h3>
+
+                      {/* Probability */}
+
+                      <div className="probability">
+                        {item.probability.toFixed(2)}%
+                      </div>
+
+                      <p className="text-muted mb-3">Suitability</p>
+
+                      {/* Progress bar */}
+
+                      <div className="progress" style={{ height: "10px" }}>
+                        <div
+                          className="progress-bar bg-success"
+                          role="progressbar"
+                          style={{
+                            width: `${Math.min(item.probability, 100)}%`,
+                          }}
+                        />
+                      </div>
+
+                      {index === 0 && (
+                        <span className="badge bg-success mt-3 px-3 py-2">
+                          ⭐ Best Recommendation
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* ================= Planner CTA ================= */}
+
+            <div className="text-center mt-5">
+              <p className="text-muted mb-3">
+                Want a personalized farming plan for your selected crop?
+              </p>
+
+              <button
+                className="btn btn-warning btn-lg px-4 me-2"
+                onClick={() => {
+                  // Planner baad mein handle karenge
+                  handleCropPlanner();
+                }}
+                disabled={plannerLoading}
+              >
+                {plannerLoading
+                  ? "Generating Crop Plan..."
+                  : "🌾 Get Crop Planner"}
+              </button>
+
+              <button
+                onClick={handleReset}
+                className="btn btn-success btn-lg px-4"
+              >
+                🔄 New Recommendation
+              </button>
+            </div>
           </div>
         )}
 
-        {/* ================= PLANNER ================= */}
+        {/* ================= CROP PLANNER ================= */}
 
         {activeView === "planner" && cropPlanner && (
           <CropPlannerSection
@@ -450,7 +428,7 @@ const CropRecommendation = () => {
           />
         )}
 
-        {/* ================= GUIDE ================= */}
+        {/* ================= CULTIVATION GUIDE ================= */}
 
         {activeView === "guide" && cropPlanner && (
           <CultivationGuide
@@ -458,10 +436,9 @@ const CropRecommendation = () => {
             onDownload={handleDownloadGuide}
           />
         )}
-
       </div>
 
-      {/* ================= STYLE ================= */}
+      {/* ================= STYLES ================= */}
 
       <style>{`
 

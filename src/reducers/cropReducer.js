@@ -1,13 +1,14 @@
 export const initialState = {
   formData: {
-    nitrogen: "",
-    phosphorus: "",
-    potassium: "",
-    temperature: "",
-    humidity: "",
-    ph: "",
-    rainfall: "",
+    state: "",
+    district: "",
+    village: "",
+    season: "",
+    soilType: "",
+    irrigation: "",
+    previousCrop: "",
   },
+
   loading: false,
   recommendedCrop: null,
 
@@ -90,6 +91,7 @@ export const cropReducer = (state, action) => {
         pdfSuccess: false,
         pdfError: action.payload,
       };
+
     case "RESET":
       return initialState;
 

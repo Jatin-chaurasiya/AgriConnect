@@ -41,31 +41,41 @@ export const useCropRecommendation = () => {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              nitrogen: Number(state.formData.nitrogen),
-              phosphorus: Number(state.formData.phosphorus),
-              potassium: Number(state.formData.potassium),
-              temperature: Number(state.formData.temperature),
-              humidity: Number(state.formData.humidity),
-              ph: Number(state.formData.ph),
-              rainfall: Number(state.formData.rainfall),
+              state: state.formData.state,
+              district: state.formData.district,
+              village: state.formData.village,
+              season: state.formData.season,
+              soil_type: state.formData.soilType,
+              irrigation: state.formData.irrigation,
+              previous_crop: state.formData.previousCrop,
             }),
           },
         );
 
         if (!response.ok) {
-          throw new Error(`Server Error : ${response.status}`);
+          const errorData = await response.json().catch(() => null);
+
+          throw new Error(
+            errorData?.message || `Server Error: ${response.status}`,
+          );
         }
 
         const data = await response.json();
 
+        console.log("FULL RESPONSE:", data);
+        console.log("RECOMMENDATIONS:", data.recommendations);
+        console.log("IS ARRAY:", Array.isArray(data.recommendations));
+
+        console.log("Crop Recommendation Response:", data);
+
         dispatch({
           type: "SET_RESULT",
-          payload: data.crop,
+          payload: data,
         });
 
         toast.success("Crop recommendation generated successfully.");
       } catch (error) {
-        console.error(error);
+        console.error("Crop Recommendation Error:", error);
 
         toast.error(error.message || "Failed to get crop recommendation.");
       } finally {
@@ -77,7 +87,6 @@ export const useCropRecommendation = () => {
     },
     [state.formData],
   );
-
   // ================= Crop Planner =================
 
   const handleCropPlanner = useCallback(async () => {
@@ -86,33 +95,8 @@ export const useCropRecommendation = () => {
       return;
     }
 
-    dispatch({
-      type: "PLANNER_REQUEST",
-    });
-
-    try {
-      const token = localStorage.getItem("token");
-
-      const planner = await getCropPlanner(state.recommendedCrop, token);
-
-      dispatch({
-        type: "PLANNER_SUCCESS",
-        payload: planner,
-      });
-
-      toast.success("Crop planner generated successfully.");
-    } catch (error) {
-      console.error("Crop Planner Error :", error);
-
-      dispatch({
-        type: "PLANNER_FAILURE",
-        payload: error.response?.data?.message || error.message,
-      });
-
-      toast.error(
-        error.response?.data?.message || "Failed to generate crop planner.",
-      );
-    }
+    // Planner ko baad mein selected crop ke basis par update karenge.
+    console.log("Recommended crops:", state.recommendedCrop.recommendations);
   }, [state.recommendedCrop]);
 
   // ================= Download Crop Planner PDF =================
