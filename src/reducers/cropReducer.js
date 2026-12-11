@@ -12,6 +12,13 @@ export const initialState = {
   loading: false,
   recommendedCrop: null,
 
+  selectedCrop: null,
+  plannerInput: {
+    landArea: "",
+    budget: "",
+  },
+  lastPlannerRequest: null,
+
   plannerLoading: false,
   cropPlanner: null,
   plannerError: null,
@@ -44,12 +51,22 @@ export const cropReducer = (state, action) => {
         recommendedCrop: action.payload,
       };
 
+    case "SELECT_CROP_FOR_PLANNER":
+      return {
+        ...state,
+        selectedCrop: action.payload,
+      };
+
     case "PLANNER_REQUEST":
       return {
         ...state,
         plannerLoading: true,
         cropPlanner: null,
         plannerError: null,
+        selectedCrop: action.payload?.selectedCrop ?? state.selectedCrop,
+        plannerInput: action.payload?.plannerInput ?? state.plannerInput,
+        lastPlannerRequest:
+          action.payload?.requestPayload ?? state.lastPlannerRequest,
       };
 
     case "PLANNER_SUCCESS":
@@ -66,6 +83,19 @@ export const cropReducer = (state, action) => {
         plannerLoading: false,
         cropPlanner: null,
         plannerError: action.payload,
+      };
+
+    case "CLEAR_PLANNER":
+      return {
+        ...state,
+        selectedCrop: null,
+        plannerLoading: false,
+        cropPlanner: null,
+        plannerError: null,
+        lastPlannerRequest: null,
+        pdfLoading: false,
+        pdfSuccess: false,
+        pdfError: null,
       };
 
     case "PDF_REQUEST":

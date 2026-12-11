@@ -1,6 +1,7 @@
 import { useReducer, useCallback } from "react";
 import { toast } from "react-toastify";
 import {
+  generateCropPlanner,
   getCropPlanner,
   downloadCropPlanner,
   downloadCultivationGuide,
@@ -28,8 +29,7 @@ export const useCropRecommendation = () => {
       });
 
       dispatch({
-        type: "PLANNER_SUCCESS",
-        payload: null,
+        type: "CLEAR_PLANNER",
       });
 
       try {
@@ -89,21 +89,158 @@ export const useCropRecommendation = () => {
   );
   // ================= Crop Planner =================
 
-  const handleCropPlanner = useCallback(async () => {
-    if (!state.recommendedCrop) {
-      toast.warning("Please generate crop recommendation first.");
-      return;
+  const executePlannerRequest = useCallback(
+    async (requestPayload, selectedCrop, plannerInput) => {
+      dispatch({
+        type: "PLANNER_REQUEST",
+        payload: {
+          requestPayload,
+          selectedCrop,
+          plannerInput,
+        },
+      });
+
+      try {
+        const data = await generateCropPlanner(requestPayload);
+
+        dispatch({
+          type: "PLANNER_SUCCESS",
+          payload: data,
+        });
+
+        toast.success("Personalized crop plan generated successfully.");
+        return true;
+      } catch (error) {
+        const errorMessage =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to generate crop plan. Please try again.";
+
+        console.error("Crop Planner Error:", error);
+
+        dispatch({
+          type: "PLANNER_FAILURE",
+          payload: errorMessage,
+        });
+
+        toast.error(errorMessage);
+        return false;
+      }
+    },
+    [],
+  );
+
+  const handleGenerateCropPlanner = useCallback(
+    async (selectedCrop, landArea, budget) => {
+      if (state.plannerLoading) {
+        return false;
+      }
+
+      if (!state.recommendedCrop) {
+        toast.warning("Please generate crop recommendation first.");
+        return false;
+      }
+
+      if (!selectedCrop) {
+        toast.warning("Please select a crop to generate a plan.");
+        return false;
+      }
+
+      const parsedLandArea = Number(landArea);
+      const parsedBudget = Number(budget);
+
+      const rawWeather =
+        state.recommendedCrop?.weatherDetails ||
+        state.recommendedCrop?.weather ||
+        {};
+
+      const weatherDetails = {
+        ...rawWeather,
+        ...(rawWeather.temperature === undefined &&
+          state.recommendedCrop?.temperature !== undefined
+          ? { temperature: state.recommendedCrop.temperature }
+          : {}),
+        ...(rawWeather.humidity === undefined &&
+          state.recommendedCrop?.humidity !== undefined
+          ? { humidity: state.recommendedCrop.humidity }
+          : {}),
+        ...(rawWeather.rainfall === undefined &&
+          state.recommendedCrop?.rainfall !== undefined
+          ? { rainfall: state.recommendedCrop.rainfall }
+          : {}),
+      };
+
+      const requestPayload = {
+        farmerDetails: {
+          state: state.formData.state,
+          district: state.formData.district,
+          village: state.formData.village || "",
+          season: state.formData.season,
+          soilType: state.formData.soilType,
+          irrigation: state.formData.irrigation,
+          previousCrop: state.formData.previousCrop,
+        },
+        weatherDetails,
+        selectedCrop,
+        landArea: parsedLandArea,
+        budget: parsedBudget,
+        recommendedCrops: (state.recommendedCrop.recommendations || [])
+          .map((item) => (typeof item === "string" ? item : item?.crop))
+          .filter(Boolean),
+      };
+
+      console.log("Crop Planner Request Payload:", requestPayload);
+
+      return executePlannerRequest(requestPayload, selectedCrop, {
+        landArea: parsedLandArea,
+        budget: parsedBudget,
+      });
+    },
+    [state.plannerLoading, state.recommendedCrop, state.formData, executePlannerRequest],
+  );
+
+  const handleRetryCropPlanner = useCallback(async () => {
+    if (state.plannerLoading || !state.lastPlannerRequest) {
+      return false;
     }
 
-    // Planner ko baad mein selected crop ke basis par update karenge.
-    console.log("Recommended crops:", state.recommendedCrop.recommendations);
-  }, [state.recommendedCrop]);
+    return executePlannerRequest(
+      state.lastPlannerRequest,
+      state.selectedCrop,
+      state.plannerInput,
+    );
+  }, [
+    state.plannerLoading,
+    state.lastPlannerRequest,
+    state.selectedCrop,
+    state.plannerInput,
+    executePlannerRequest,
+  ]);
+
+  const handleClearPlanner = useCallback(() => {
+    dispatch({
+      type: "CLEAR_PLANNER",
+    });
+  }, []);
 
   // ================= Download Crop Planner PDF =================
 
   const handleDownloadPlanner = useCallback(async () => {
+    if (state.pdfLoading) {
+      return;
+    }
+
     if (!state.cropPlanner) {
       toast.warning("Please generate crop planner first.");
+      return;
+    }
+
+    const cropName =
+      state.cropPlanner.selectedCrop || state.cropPlanner.cropName;
+
+    if (!cropName) {
+      toast.error("Crop name is missing for PDF export.");
       return;
     }
 
@@ -114,7 +251,7 @@ export const useCropRecommendation = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const pdf = await downloadCropPlanner(state.cropPlanner.cropName, token);
+      const pdf = await downloadCropPlanner(cropName, token);
 
       const url = window.URL.createObjectURL(
         new Blob([pdf], { type: "application/pdf" }),
@@ -124,7 +261,7 @@ export const useCropRecommendation = () => {
 
       link.href = url;
 
-      link.download = `${state.cropPlanner.cropName}-Crop-Planner.pdf`;
+      link.download = `${cropName}-Crop-Planner.pdf`;
 
       document.body.appendChild(link);
 
@@ -151,7 +288,7 @@ export const useCropRecommendation = () => {
         error.response?.data?.message || "Failed to download planner.",
       );
     }
-  }, [state.cropPlanner]);
+  }, [state.cropPlanner, state.pdfLoading]);
   const handleDownloadGuide = useCallback(async () => {
     if (!state.cropPlanner) {
       toast.warning("Please generate cultivation guide first.");
@@ -217,7 +354,9 @@ export const useCropRecommendation = () => {
     state,
     dispatch,
     handleSubmit,
-    handleCropPlanner,
+    handleGenerateCropPlanner,
+    handleRetryCropPlanner,
+    handleClearPlanner,
     handleDownloadPlanner,
     handleDownloadGuide,
     handleReset,

@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { useCropRecommendation } from "../Hooks/useCropRecommendation";
 import { useTranslation } from "react-i18next";
-import CropPlannerSection from "../Components/CropPlannerSection";
-import CultivationGuide from "../Components/CultivationGuide";
+import CropPlannerModal from "../Components/CropPlannerModal";
+import CropPlannerResult from "../Components/CropPlannerResult";
 
 const CropRecommendation = () => {
   const { t } = useTranslation();
@@ -11,16 +11,34 @@ const CropRecommendation = () => {
     state,
     dispatch,
     handleSubmit,
-    handleCropPlanner,
+    handleGenerateCropPlanner,
+    handleRetryCropPlanner,
+    handleClearPlanner,
     handleDownloadPlanner,
-    handleDownloadGuide,
     handleReset,
   } = useCropRecommendation();
 
-  const { formData, loading, recommendedCrop, plannerLoading, cropPlanner } =
-    state;
+  const {
+    formData,
+    loading,
+    recommendedCrop,
+    plannerLoading,
+    cropPlanner,
+    plannerError,
+    plannerInput,
+    pdfLoading,
+  } = state;
 
-  const [activeView, setActiveView] = useState("planner");
+  const [modalCrop, setModalCrop] = useState(null);
+
+  const isPlannerViewActive = Boolean(
+    plannerLoading || plannerError || cropPlanner,
+  );
+
+  const handleModalSubmit = async (selectedCrop, landArea, budget) => {
+    setModalCrop(null);
+    await handleGenerateCropPlanner(selectedCrop, landArea, budget);
+  };
 
   const handleChange = (e) => {
     dispatch({
@@ -323,7 +341,7 @@ const CropRecommendation = () => {
 
         {/* ================= RECOMMENDATION RESULT ================= */}
 
-        {recommendedCrop?.recommendations?.length > 0 && (
+        {!isPlannerViewActive && recommendedCrop?.recommendations?.length > 0 && (
           <div className="result-section mt-5">
             <div className="text-center mb-4">
               <div style={{ fontSize: "45px" }}>🌱</div>
@@ -332,6 +350,7 @@ const CropRecommendation = () => {
 
               <p className="text-muted">
                 Based on your farm conditions, these crops are most suitable.
+                Select one crop to generate a personalized crop plan.
               </p>
             </div>
 
@@ -339,9 +358,8 @@ const CropRecommendation = () => {
               {recommendedCrop.recommendations.map((item, index) => (
                 <div className="col-md-4" key={item.crop}>
                   <div
-                    className={`crop-recommendation-card ${
-                      index === 0 ? "best-crop" : ""
-                    }`}
+                    className={`crop-recommendation-card ${index === 0 ? "best-crop" : ""
+                      }`}
                   >
                     {/* Rank */}
 
@@ -383,32 +401,28 @@ const CropRecommendation = () => {
                           ⭐ Best Recommendation
                         </span>
                       )}
+
+                      <button
+                        type="button"
+                        className="btn btn-success w-100 mt-3 fw-semibold"
+                        style={{
+                          backgroundColor: "#2D5016",
+                          borderColor: "#2D5016",
+                        }}
+                        onClick={() => setModalCrop(item.crop)}
+                        disabled={plannerLoading}
+                      >
+                        🌾 Generate Crop Plan
+                      </button>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* ================= Planner CTA ================= */}
+            {/* ================= New Recommendation CTA ================= */}
 
             <div className="text-center mt-5">
-              <p className="text-muted mb-3">
-                Want a personalized farming plan for your selected crop?
-              </p>
-
-              <button
-                className="btn btn-warning btn-lg px-4 me-2"
-                onClick={() => {
-                  // Planner baad mein handle karenge
-                  handleCropPlanner();
-                }}
-                disabled={plannerLoading}
-              >
-                {plannerLoading
-                  ? "Generating Crop Plan..."
-                  : "🌾 Get Crop Planner"}
-              </button>
-
               <button
                 onClick={handleReset}
                 className="btn btn-success btn-lg px-4"
@@ -419,23 +433,30 @@ const CropRecommendation = () => {
           </div>
         )}
 
-        {/* ================= CROP PLANNER ================= */}
+        {/* ================= PERSONALIZED CROP PLANNER ================= */}
 
-        {activeView === "planner" && cropPlanner && (
-          <CropPlannerSection
+        {isPlannerViewActive && (
+          <CropPlannerResult
             cropPlanner={cropPlanner}
+            plannerInput={plannerInput}
+            loading={plannerLoading}
+            error={plannerError}
+            pdfLoading={pdfLoading}
+            onRetry={handleRetryCropPlanner}
+            onBack={handleClearPlanner}
             onDownload={handleDownloadPlanner}
           />
         )}
 
-        {/* ================= CULTIVATION GUIDE ================= */}
+        {/* ================= PLANNER INPUT MODAL ================= */}
 
-        {activeView === "guide" && cropPlanner && (
-          <CultivationGuide
-            cropPlanner={cropPlanner}
-            onDownload={handleDownloadGuide}
-          />
-        )}
+        <CropPlannerModal
+          show={Boolean(modalCrop)}
+          selectedCrop={modalCrop}
+          loading={plannerLoading}
+          onClose={() => setModalCrop(null)}
+          onSubmit={handleModalSubmit}
+        />
       </div>
 
       {/* ================= STYLES ================= */}

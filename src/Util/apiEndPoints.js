@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
 
   CROP_RECOMMENDATION: "/api/crop/recommend",
   CROP_PLANNER: "/crop-planner",
+  CROP_PLANNER_GENERATE: "/crop-planner/generate",
   CROP_PLANNER_EXPORT: "/crop-planner/export",
   CULTIVATION_GUIDE_EXPORT: "/crop-planner/guide/export",
 
