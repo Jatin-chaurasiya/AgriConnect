@@ -10,7 +10,15 @@ const axiosInstance = axios.create({
   },
 });
 
-const excludeEndpoints = ["/auth/login", "/auth/register"];
+const excludeEndpoints = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/farmer/login",
+  "/auth/farmer/register",
+  "/auth/service-provider/login",
+  "/auth/service-provider/register",
+  "/auth/admin/login",
+];
 
 const isTokenExpired = (token) => {
   try {
@@ -20,6 +28,12 @@ const isTokenExpired = (token) => {
   } catch (error) {
     return true;
   }
+};
+
+const clearAuthStorage = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  localStorage.removeItem("user");
 };
 
 axiosInstance.interceptors.request.use(
@@ -33,8 +47,8 @@ axiosInstance.interceptors.request.use(
 
       if (accessToken && accessToken !== "null" && accessToken !== "undefined") {
         if (isTokenExpired(accessToken)) {
-          localStorage.removeItem("token");
-          window.location.replace("/auth/login");
+          clearAuthStorage();
+          window.location.replace("/login");
           return Promise.reject(new Error("Token expired"));
         }
 
@@ -52,12 +66,16 @@ axiosInstance.interceptors.response.use(
   (error) => {
     if (error.response) {
       const { status, data } = error.response;
+      const isAuthEndpoint = excludeEndpoints.some((endpoint) =>
+        error.config?.url?.startsWith(endpoint)
+      );
 
       switch (status) {
         case 401:
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          window.location.replace("/auth/login");
+          if (!isAuthEndpoint) {
+            clearAuthStorage();
+            window.location.replace("/login");
+          }
           break;
 
         case 403:
@@ -73,7 +91,7 @@ axiosInstance.interceptors.response.use(
           break;
 
         default:
-          console.error("API Error:", data?.error || error.message);
+          console.error("API Error:", data?.error || data?.message || error.message);
       }
     } else if (error.code === "ECONNABORTED") {
       console.error("Request timeout. Please try again.");

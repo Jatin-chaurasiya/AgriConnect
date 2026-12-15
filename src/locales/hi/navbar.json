@@ -5,8 +5,10 @@
     "weather": "मौसम और जलवायु",
     "cropRecommendation": "एआई फसल अनुशंसा",
     "knowledgeHub": "ज्ञान केंद्र",
-    "governmentSchemes": "सरकारी योजनाएं",
-    "virtualAssistant": "वर्चुअल सहायक",
+    "governmentSchemes": "सरकारी योजनाएँ",
+    "virtualAssistant": "आभासी सहायक",
+    "mybooking": "मेरी बुकिंग",
+    "bookService": "सेवा बुक करें",
     "login": "लॉगिन",
     "register": "पंजीकरण",
     "logout": "लॉगआउट"

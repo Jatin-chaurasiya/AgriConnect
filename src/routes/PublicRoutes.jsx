@@ -6,7 +6,7 @@ import RegisterPage from "../Components/RegisterPage";
 
 const PublicRoutes = () => (
   <>
-    <Route path="/login" element={<AskModel type="login" />} />
+    <Route path="/login" element={<LoginPage />} />
 
     <Route path="/register" element={<AskModel type="register" />} />
 

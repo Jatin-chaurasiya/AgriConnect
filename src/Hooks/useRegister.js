@@ -1,8 +1,9 @@
 import { useReducer, useCallback } from "react";
 import { registerReducer, initialState } from "../reducers/registerReducer";
 import uploadProfileImage from "../Util/uploadProfileImage";
-import { BASE_URL, API_ENDPOINTS } from "../Util/apiEndPoints";
+import { registerByRole } from "../api/authApi";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 export const useRegister = () => {
   const [state, dispatch] = useReducer(registerReducer, initialState);
@@ -42,7 +43,6 @@ export const useRegister = () => {
       try {
         let imageUrl = null;
 
-        // Upload image to Cloudinary first
         if (state.profileImage) {
           imageUrl = await uploadProfileImage(state.profileImage);
         }
@@ -53,7 +53,6 @@ export const useRegister = () => {
           password: state.password,
           language: state.language,
           profileImageUrl: imageUrl,
-          role: state.role,
         };
 
         if (state.role === "PROVIDER") {
@@ -62,31 +61,24 @@ export const useRegister = () => {
           payload.address = state.address;
         }
 
-        const response = await fetch(`${BASE_URL}${API_ENDPOINTS.REGISTER}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData?.message || "Registration failed");
-        }
-
-        const data = await response.json();
-        console.log("Register success:", data);
+        const data = await registerByRole(state.role, payload);
+        toast.success(data?.message || "Registration successful!");
 
         dispatch({ type: "RESET" });
-        alert("Registration Successful");
 
-        navigate("/login");
+        if (state.role === "PROVIDER") {
+          navigate("/login/provider");
+        } else {
+          navigate("/login/farmer");
+        }
       } catch (err) {
-        console.error(err);
+        const message =
+          err.response?.data?.message ||
+          err.message ||
+          "Registration failed. Try again.";
         dispatch({
           type: "SET_ERROR",
-          payload: err.message || "Registration failed. Try again.",
+          payload: message,
         });
       } finally {
         dispatch({
@@ -95,7 +87,7 @@ export const useRegister = () => {
         });
       }
     },
-    [state],
+    [state, navigate]
   );
 
   return {

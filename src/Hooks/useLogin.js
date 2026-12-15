@@ -1,16 +1,34 @@
-import { useReducer, useCallback, useContext } from "react";
+import { useReducer, useCallback, useContext, useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { loginReducer, initialState } from "../reducers/loginReducer";
-import { BASE_URL, API_ENDPOINTS } from "../Util/apiEndPoints";
+import { loginByRole } from "../api/authApi";
 import { AppContext } from "../Context/AppContext";
+
+const resolveRoleFromPath = (pathname) => {
+  if (pathname === "/login/provider") return "PROVIDER";
+  if (pathname === "/login/admin") return "ADMIN";
+  return "FARMER";
+};
 
 export const useLogin = () => {
   const { setUser } = useContext(AppContext);
-
   const [state, dispatch] = useReducer(loginReducer, initialState);
-
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [selectedRole, setSelectedRole] = useState(() =>
+    resolveRoleFromPath(location.pathname)
+  );
+
+  useEffect(() => {
+    if (
+      location.pathname === "/login/farmer" ||
+      location.pathname === "/login/provider" ||
+      location.pathname === "/login/admin"
+    ) {
+      setSelectedRole(resolveRoleFromPath(location.pathname));
+    }
+  }, [location.pathname]);
 
   const handleChange = (e) => {
     dispatch({
@@ -20,6 +38,11 @@ export const useLogin = () => {
     });
   };
 
+  const handleRoleSelect = (role) => {
+    setSelectedRole(role);
+    dispatch({ type: "SET_ERROR", payload: null });
+  };
+
   const handleSubmit = useCallback(
     async (e) => {
       e.preventDefault();
@@ -27,62 +50,45 @@ export const useLogin = () => {
       dispatch({ type: "SET_LOADING", payload: true });
       dispatch({ type: "SET_ERROR", payload: null });
 
-      let role = "FARMER";
-      if (location.pathname === "/login/provider") {
-        role = "PROVIDER";
-      } else if (location.pathname === "/login/admin") {
-        role = "ADMIN";
-      }
-
       try {
-        const response = await fetch(`${BASE_URL}${API_ENDPOINTS.LOGIN}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: state.email,
-            password: state.password,
-            role: role,
-          }),
+        const data = await loginByRole(selectedRole, {
+          email: state.email,
+          password: state.password,
         });
 
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData?.message || "Invalid credentials");
-        }
+        const authenticatedRole = data.accountRole || selectedRole;
 
-        const data = await response.json();
-
-        // Save Login Data
         localStorage.setItem("token", data.token);
-        localStorage.setItem("role", data.role);
+        localStorage.setItem("role", authenticatedRole);
 
-        // Header ke liye user set karo
         setUser({
           username: data.username,
-          role: data.role,
+          role: authenticatedRole,
+          userId: data.userId ?? null,
+          providerId: data.providerId ?? null,
+          provider: Boolean(data.provider),
         });
-        switch (data.role) {
-          case "FARMER":
-            navigate("/profile");
-            break;
 
+        switch (authenticatedRole) {
           case "PROVIDER":
-            navigate("/profile");
+            navigate("/provider/dashboard", { replace: true });
             break;
-
           case "ADMIN":
-            navigate("/profile");
+            navigate("/admin/dashboard", { replace: true });
             break;
-
+          case "FARMER":
           default:
-            navigate("/");
+            navigate("/", { replace: true });
+            break;
         }
       } catch (err) {
+        const message =
+          err.response?.data?.message ||
+          err.message ||
+          "Invalid email or password";
         dispatch({
           type: "SET_ERROR",
-          payload: err.message || "Invalid email or password",
+          payload: message,
         });
       } finally {
         dispatch({
@@ -91,11 +97,13 @@ export const useLogin = () => {
         });
       }
     },
-    [state.email, state.password, navigate, setUser],
+    [state.email, state.password, selectedRole, navigate, setUser]
   );
 
   return {
     state,
+    selectedRole,
+    handleRoleSelect,
     handleChange,
     handleSubmit,
   };

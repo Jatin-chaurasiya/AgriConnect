@@ -1,190 +1,186 @@
-import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useServiceProvider } from "../../Hooks/useServiceProvider";
 import {
-  FaPlusCircle,
   FaTools,
-  FaClipboardList,
-  FaHistory,
-  FaVolumeUp,
+  FaCheckCircle,
+  FaClock,
+  FaHandshake,
+  FaTimesCircle,
+  FaFlagCheckered,
+  FaPlusCircle,
 } from "react-icons/fa";
-import ImageCarousel from "../ImageCarousel";
 
 const ProviderDashboard = () => {
-  const services = [
+  const { state, fetchDashboard } = useServiceProvider();
+  const { dashboard, loading, error } = state;
+
+  useEffect(() => {
+    fetchDashboard();
+  }, [fetchDashboard]);
+
+  if (loading) {
+    return (
+      <div className="text-center py-5">
+        <div className="spinner-border text-success" role="status" />
+        <p className="mt-2 text-muted">Loading provider dashboard...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="alert alert-danger d-flex justify-content-between align-items-center">
+        <span>{error}</span>
+        <button className="btn btn-sm btn-outline-danger" onClick={fetchDashboard}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  const stats = [
     {
-      icon: <FaPlusCircle size={50} color="#2E7D32" />,
-      title: "Add Service",
-      description:
-        "Create and publish new agricultural services for farmers.",
-      link: "/provider/add-service",
+      label: "Total Services",
+      value: dashboard?.totalServices ?? 0,
+      icon: <FaTools className="text-primary fs-3" />,
+      bg: "bg-primary-subtle",
     },
     {
-      icon: <FaTools size={50} color="#2D7BEA" />,
-      title: "My Services",
-      description:
-        "Manage, edit and remove your listed agricultural services.",
-      link: "/provider/my-services",
+      label: "Active Services",
+      value: dashboard?.activeServices ?? 0,
+      icon: <FaCheckCircle className="text-success fs-3" />,
+      bg: "bg-success-subtle",
     },
     {
-      icon: <FaClipboardList size={48} color="#F57C00" />,
-      title: "Booking Requests",
-      description:
-        "Review and manage incoming service booking requests.",
-      link: "/provider/BookingRequest",
+      label: "Pending Requests",
+      value: dashboard?.pendingBookings ?? 0,
+      icon: <FaClock className="text-warning fs-3" />,
+      bg: "bg-warning-subtle",
     },
     {
-      icon: <FaHistory size={48} color="#8E44AD" />,
-      title: "Booking History",
-      description:
-        "Track completed bookings and previous service records.",
-      link: "/provider/BookingHistory",
+      label: "Accepted Bookings",
+      value: dashboard?.acceptedBookings ?? 0,
+      icon: <FaHandshake className="text-info fs-3" />,
+      bg: "bg-info-subtle",
+    },
+    {
+      label: "Completed Bookings",
+      value: dashboard?.completedBookings ?? 0,
+      icon: <FaFlagCheckered className="text-success fs-3" />,
+      bg: "bg-success-subtle",
+    },
+    {
+      label: "Rejected Bookings",
+      value: dashboard?.rejectedBookings ?? 0,
+      icon: <FaTimesCircle className="text-danger fs-3" />,
+      bg: "bg-danger-subtle",
     },
   ];
 
-  const speak = (text) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    speechSynthesis.speak(utterance);
-  };
-
-  const location = useLocation();
-
-  const isActive = (path) => {
-    return location.pathname === path;
-  };
+  const recentBookings = dashboard?.recentBookings || [];
 
   return (
-    <>
-     <ImageCarousel />
-      {/* Hero Section */}
-      <section className="hero-section text-center text-white py-5">
-        <h1 className="fw-bold">
-          Welcome to AgriConnect Provider Dashboard
-        </h1>
-
-        <p className="lead mt-3">
-          Manage your agricultural services, receive booking requests,
-          monitor booking history, and grow your business by connecting
-          with farmers across India.
-        </p>
-      </section>
-
-      {/* Services */}
-      <div className="container py-5">
-        <h3 className="section-title mb-4">
-          Provider Services
-        </h3>
-
-        <div className="row g-4">
-          {services.map((service, index) => (
-            <div className="col-md-6 col-lg-3" key={index}>
-              <Link
-                to={service.link}
-                className="text-decoration-none text-dark"
+    <div>
+      {/* Header Banner */}
+      <div className="card border-0 shadow-sm mb-4 bg-success text-white">
+        <div className="card-body d-flex flex-wrap justify-content-between align-items-center gap-3 p-4">
+          <div>
+            <h3 className="fw-bold mb-1">
+              Welcome, {dashboard?.businessName || "Service Provider"}
+            </h3>
+            <div className="d-flex align-items-center gap-2">
+              <span
+                className={`badge ${
+                  dashboard?.verified ? "bg-warning text-dark" : "bg-light text-dark"
+                }`}
               >
-                <div
-                  className={`service-card p-4 text-center h-100 position-relative ${
-                    isActive(service.link) ? "active-card" : ""
-                  }`}
-                >
-                  <button
-                    className="speaker-btn"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      speak(
-                        `${service.title}. ${service.description}`
-                      );
-                    }}
-                  >
-                    <FaVolumeUp />
-                  </button>
-
-                  <div className="icon-circle mb-3">
-                    {service.icon}
-                  </div>
-
-                  <h5 className="service-title">
-                    {service.title}
-                  </h5>
-
-                  <p className="text-muted">
-                    {service.description}
-                  </p>
-                </div>
-              </Link>
+                {dashboard?.verified ? "Verified Provider" : "Pending Verification"}
+              </span>
+              <small className="opacity-75">
+                Manage your agricultural services & farmer bookings
+              </small>
             </div>
-          ))}
+          </div>
+          <Link to="/provider/add-service" className="btn btn-warning fw-semibold">
+            <FaPlusCircle className="me-2" />
+            Add New Service
+          </Link>
         </div>
       </div>
 
-      <style>{`
-        .hero-section {
-          background: linear-gradient(135deg, #2D5016 0%, #4A7C3A 100%);
-          border-radius: 0 0 50px 50px;
-        }
+      {/* Stat Cards */}
+      <div className="row g-3 mb-4">
+        {stats.map((item) => (
+          <div className="col-sm-6 col-lg-4 col-xl-2" key={item.label}>
+            <div className="card border-0 shadow-sm h-100">
+              <div className="card-body d-flex flex-column justify-content-between">
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <div className={`p-2 rounded ${item.bg}`}>{item.icon}</div>
+                  <h3 className="fw-bold mb-0">{item.value}</h3>
+                </div>
+                <small className="text-muted fw-semibold">{item.label}</small>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
 
-        .section-title {
-          color: #2D5016;
-          font-weight: 600;
-          text-align: center;
-          font-size: 2.3rem;
-        }
-
-        .service-card {
-          border-radius: 16px;
-          background: #fff;
-          box-shadow: 0 6px 18px rgba(0,0,0,0.08);
-          transition: all 0.3s ease;
-        }
-
-        .service-card:hover {
-          transform: translateY(-6px);
-          box-shadow: 0 10px 25px rgba(0,0,0,0.12);
-        }
-
-        .icon-circle {
-          width: 90px;
-          height: 90px;
-          background: #EAF4EA;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: auto;
-        }
-
-        .service-title {
-          color: #2D5016;
-          font-weight: 600;
-          margin-top: 10px;
-        }
-
-        .speaker-btn {
-          position: absolute;
-          top: 12px;
-          right: 12px;
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          border: 1px solid #ccc;
-          background: white;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-        }
-
-        .speaker-btn:hover {
-          background: #f2f2f2;
-        }
-
-        .active-card {
-          border: 2px solid #FFA62B;
-          box-shadow: 0 0 0 3px rgba(255,166,43,0.3);
-          transform: translateY(-4px);
-        }
-      `}</style>
-    </>
+      {/* Recent Bookings */}
+      <div className="card border-0 shadow-sm">
+        <div className="card-header bg-white d-flex justify-content-between align-items-center py-3">
+          <h5 className="fw-bold mb-0 text-success">Recent Booking Requests</h5>
+          <Link to="/provider/BookingRequest" className="btn btn-sm btn-outline-success">
+            Manage All
+          </Link>
+        </div>
+        <div className="card-body p-0">
+          {recentBookings.length === 0 ? (
+            <div className="text-center py-4 text-muted">
+              No recent booking requests yet.
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-hover align-middle mb-0">
+                <thead className="table-light">
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Farmer</th>
+                    <th>Service</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentBookings.map((b) => (
+                    <tr key={b.bookingId}>
+                      <td className="fw-semibold">#{b.bookingId}</td>
+                      <td>
+                        <div>{b.farmerName}</div>
+                        <small className="text-muted">{b.mobile}</small>
+                      </td>
+                      <td>{b.serviceName}</td>
+                      <td>
+                        {b.bookingDate} <small className="text-muted">{b.bookingTime}</small>
+                      </td>
+                      <td>
+                        <span className="badge bg-secondary">{b.status}</span>
+                      </td>
+                      <td>
+                        <span className="badge bg-success-subtle text-success">
+                          {b.paymentStatus || "N/A"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 

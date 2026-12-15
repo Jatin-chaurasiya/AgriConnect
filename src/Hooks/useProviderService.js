@@ -110,14 +110,16 @@ const useProviderService = () => {
   // ===========================
   // DELETE SERVICE
   // ===========================
-  const deleteService = async (id) => {
+  const deleteService = async (id, reason = "") => {
     dispatch({
       type: "SET_LOADING",
       payload: true,
     });
 
     try {
-      await axiosInstance.delete(`${API_ENDPOINTS.DELETE_SERVICE}/${id}`);
+      await axiosInstance.delete(`${API_ENDPOINTS.DELETE_SERVICE}/${id}`, {
+        params: reason ? { reason } : {},
+      });
 
       toast.success("Service Deleted Successfully");
 
@@ -125,9 +127,10 @@ const useProviderService = () => {
 
       return true;
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to delete service.");
+      const msg = error.response?.data?.message || "Failed to delete service.";
+      toast.error(msg);
 
-      return false;
+      throw new Error(msg);
     } finally {
       dispatch({
         type: "SET_LOADING",

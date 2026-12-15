@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AppContext } from "../Context/AppContext";
 import { useTranslation } from "react-i18next";
+import NotificationBell from "./common/NotificationBell";
 
 const Header = () => {
   const { user, clearUser } = useContext(AppContext);
@@ -65,7 +66,8 @@ const Header = () => {
           {/* Auth Section */}
           <div className="d-flex align-items-center">
             {user ? (
-              <div className="d-flex align-items-center">
+              <div className="d-flex align-items-center gap-2">
+                <NotificationBell buttonClassName="btn btn-outline-light btn-sm position-relative me-2" />
                 {/* Profile */}
                 <Link
                   to="/profile"

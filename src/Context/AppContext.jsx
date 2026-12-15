@@ -1,14 +1,14 @@
 import { createContext, useEffect, useState } from "react";
 
-
 export const AppContext = createContext();
 
 export const AppContextProvider = ({ children }) => {
-
   const [user, setUser] = useState(() => {
     try {
       const storedUser = localStorage.getItem("user");
-      return storedUser ? JSON.parse(storedUser) : null;
+      const token = localStorage.getItem("token");
+      if (!storedUser || !token) return null;
+      return JSON.parse(storedUser);
     } catch (error) {
       console.error("Error parsing user from localStorage:", error);
       return null;
@@ -24,11 +24,11 @@ export const AppContextProvider = ({ children }) => {
   }, [user]);
 
   const clearUser = () => {
-  setUser(null);
-  localStorage.removeItem("token");
-  localStorage.removeItem("role");
-};
-
+    setUser(null);
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("user");
+  };
 
   return (
     <AppContext.Provider value={{ user, setUser, clearUser }}>
