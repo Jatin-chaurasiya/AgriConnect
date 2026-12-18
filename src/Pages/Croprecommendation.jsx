@@ -3,6 +3,7 @@ import { useCropRecommendation } from "../Hooks/useCropRecommendation";
 import { useTranslation } from "react-i18next";
 import CropPlannerModal from "../Components/CropPlannerModal";
 import CropPlannerResult from "../Components/CropPlannerResult";
+import LgdLocationSelector from "../Components/common/LgdLocationSelector";
 
 const CropRecommendation = () => {
   const { t } = useTranslation();
@@ -10,6 +11,7 @@ const CropRecommendation = () => {
   const {
     state,
     dispatch,
+    handleLocationChange,
     handleSubmit,
     handleGenerateCropPlanner,
     handleRetryCropPlanner,
@@ -30,6 +32,12 @@ const CropRecommendation = () => {
   } = state;
 
   const [modalCrop, setModalCrop] = useState(null);
+  const [locationResetSignal, setLocationResetSignal] = useState(0);
+
+  const handleFullReset = () => {
+    handleReset();
+    setLocationResetSignal((prev) => prev + 1);
+  };
 
   const isPlannerViewActive = Boolean(
     plannerLoading || plannerError || cropPlanner,
@@ -83,81 +91,15 @@ const CropRecommendation = () => {
 
           <div className="section-title">📍 Farm Location</div>
 
-          <div className="row">
-            {/* STATE */}
-
-            <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">State</label>
-
-              <select
-                name="state"
-                value={formData.state}
-                onChange={handleChange}
-                className="form-select"
-                required
-              >
-                <option value="">Select State</option>
-
-                {[
-                  "Andhra Pradesh",
-                  "Assam",
-                  "Bihar",
-                  "Gujarat",
-                  "Haryana",
-                  "Karnataka",
-                  "Madhya Pradesh",
-                  "Maharashtra",
-                  "Odisha",
-                  "Punjab",
-                  "Rajasthan",
-                  "Tamil Nadu",
-                  "Telangana",
-                  "Uttar Pradesh",
-                  "West Bengal",
-                ].map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* DISTRICT */}
-
-            <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">District</label>
-
-              <input
-                type="text"
-                name="district"
-                value={formData.district}
-                onChange={handleChange}
-                className="form-control"
-                placeholder="Enter district"
-                required
-              />
-
-              <small className="text-muted">Example: Nagaon</small>
-            </div>
-
-            {/* VILLAGE */}
-
-            <div className="col-md-4 mb-3">
-              <label className="form-label fw-semibold">Village</label>
-
-              <input
-                type="text"
-                name="village"
-                value={formData.village}
-                onChange={handleChange}
-                className="form-control"
-                placeholder="Enter village"
-              />
-
-              <small className="text-muted">
-                Used for more location-specific weather data.
-              </small>
-            </div>
+          <div className="mb-3">
+            <LgdLocationSelector
+              onLocationChange={handleLocationChange}
+              resetSignal={locationResetSignal}
+              colClass="col-md-6 col-lg-3"
+              requireState={true}
+              requireDistrict={true}
+              requireSubdistrict={false}
+            />
           </div>
 
           {/* ================= AUTOMATIC WEATHER ================= */}
@@ -424,7 +366,7 @@ const CropRecommendation = () => {
 
             <div className="text-center mt-5">
               <button
-                onClick={handleReset}
+                onClick={handleFullReset}
                 className="btn btn-success btn-lg px-4"
               >
                 🔄 New Recommendation

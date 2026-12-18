@@ -64,5 +64,12 @@ export const API_ENDPOINTS = {
   NOTIFICATIONS_UNREAD_COUNT: "/notifications/unread-count",
   NOTIFICATIONS_READ_ALL: "/notifications/read-all",
 
+  // ================= Location (LGD) =================
+  LOCATION_STATES: "/api/location/states",
+  LOCATION_DISTRICTS: "/api/location/districts",
+  LOCATION_SUBDISTRICTS: "/api/location/subdistricts",
+  LOCATION_SUBDISTRICTS_BY_STATE: "/api/location/subdistricts/by-state",
+  LOCATION_VILLAGES: "/api/location/villages",
+
   UPLOAD_IMAGES: `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
 };

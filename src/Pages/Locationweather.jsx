@@ -1,23 +1,29 @@
-import React from "react";
+import React, { useState } from "react";
 import { useLocationWeather } from "../Hooks/useLocationWeather";
 import { useTranslation } from "react-i18next";
+import LgdLocationSelector from "../Components/common/LgdLocationSelector";
 
 const LocationWeather = () => {
-  const { state, dispatch, handleStateChange, fetchWeather } =
-    useLocationWeather();
+  const {
+    state,
+    dispatch,
+    manualLocation,
+    handleManualLocationChange,
+    fetchWeather,
+  } = useLocationWeather();
   const { t } = useTranslation();
   const {
-    statesData,
-    selectedState,
-    selectedCity,
-    village,
-    cities,
     loading,
     currentWeather,
     weatherData,
   } = state;
 
-  const handleClear = () => dispatch({ type: "RESET" });
+  const [locationResetSignal, setLocationResetSignal] = useState(0);
+
+  const handleClear = () => {
+    dispatch({ type: "RESET" });
+    setLocationResetSignal((prev) => prev + 1);
+  };
 
   return (
     <>
@@ -107,70 +113,30 @@ const LocationWeather = () => {
                   fetchWeather();
                 }}
               >
-                <div className="row g-2">
-                  <div className="col-md-4">
-                    <select
-                      className="form-select"
-                      value={selectedState}
-                      onChange={(e) => handleStateChange(e.target.value)}
-                      required
-                    >
-                      <option value="">{t("weather.selectState")}</option>
-
-                      {statesData.map((s) => (
-                        <option key={s.name}>{s.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-4">
-                    <select
-                      className="form-select"
-                      value={selectedCity}
-                      onChange={(e) =>
-                        dispatch({
-                          type: "SET_CITY",
-                          payload: e.target.value,
-                        })
-                      }
-                      disabled={!selectedState}
-                      required
-                    >
-                      <option value="">{t("weather.selectCity")}</option>
-
-                      {cities.map((city) => (
-                        <option key={city}>{city}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-4">
-                    <input
-                      className="form-control"
-                      placeholder={t("weather.village")}
-                      value={village}
-                      onChange={(e) =>
-                        dispatch({
-                          type: "SET_VILLAGE",
-                          payload: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                </div>
+                <LgdLocationSelector
+                  onLocationChange={handleManualLocationChange}
+                  resetSignal={locationResetSignal}
+                  colClass="col-md-6 col-lg-3"
+                  requireState={true}
+                  requireDistrict={true}
+                  requireSubdistrict={false}
+                />
 
                 <div className="text-center mt-3">
                   <button
+                    type="submit"
                     className="btn text-white px-4"
                     style={{ backgroundColor: "#2D5016" }}
+                    disabled={loading || !manualLocation.stateCode || !manualLocation.districtCode}
                   >
-                    ☁️ {t("weather.getWeather")}
+                    ☁️ {loading ? "Loading..." : t("weather.getWeather")}
                   </button>
 
                   <button
                     type="button"
                     className="btn btn-outline-danger ms-2"
                     onClick={handleClear}
+                    disabled={loading}
                   >
                     ✏️ {t("weather.clear")}
                   </button>

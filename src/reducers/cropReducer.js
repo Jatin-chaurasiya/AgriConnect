@@ -1,7 +1,11 @@
 export const initialState = {
   formData: {
+    stateCode: null,
     state: "",
+    districtCode: null,
     district: "",
+    subdistrictCode: null,
+    subdistrict: "",
     village: "",
     season: "",
     soilType: "",
@@ -36,6 +40,21 @@ export const cropReducer = (state, action) => {
         formData: {
           ...state.formData,
           [action.field]: action.value,
+        },
+      };
+
+    case "SET_LOCATION":
+      return {
+        ...state,
+        formData: {
+          ...state.formData,
+          stateCode: action.payload.stateCode ?? null,
+          state: action.payload.state ?? "",
+          districtCode: action.payload.districtCode ?? null,
+          district: action.payload.district ?? "",
+          subdistrictCode: action.payload.subdistrictCode ?? null,
+          subdistrict: action.payload.subdistrict ?? "",
+          village: action.payload.village ?? "",
         },
       };
 

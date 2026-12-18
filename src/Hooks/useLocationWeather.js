@@ -1,72 +1,78 @@
-import { useReducer, useEffect, useCallback } from "react";
+import { useReducer, useEffect, useCallback, useState } from "react";
 import { weatherReducer, initialState } from "../reducers/weatherReducer";
-import statesDataList from "../data/statesData";
 import { toast } from "react-toastify";
-import { BASE_URL, API_ENDPOINTS } from "../Util/apiEndPoints";
+import axiosInstance from "../Util/axiosConfig";
+import { API_ENDPOINTS } from "../Util/apiEndPoints";
 
 export const useLocationWeather = () => {
   const [state, dispatch] = useReducer(weatherReducer, initialState);
+  const [manualLocation, setManualLocation] = useState({
+    stateCode: null,
+    state: "",
+    districtCode: null,
+    district: "",
+    subdistrictCode: null,
+    subdistrict: "",
+    village: "",
+  });
 
-  useEffect(() => {
-    dispatch({ type: "SET_STATES", payload: statesDataList });
-  }, []);
-
-  const handleStateChange = useCallback((stateName) => {
-    const stateObj = statesDataList.find((s) => s.name === stateName);
-
+  const handleManualLocationChange = useCallback((loc) => {
+    setManualLocation(loc);
     dispatch({
       type: "SET_STATE",
-      payload: stateName,
-      cities: stateObj?.cities || [],
+      payload: loc.state || "",
+      cities: [],
     });
-
-    return stateObj?.cities || [];
+    dispatch({
+      type: "SET_CITY",
+      payload: loc.district || "",
+    });
+    dispatch({
+      type: "SET_VILLAGE",
+      payload: loc.village || "",
+    });
   }, []);
 
-  const fetchWeather = useCallback(
-    async (stateName, cityName, villageName = "") => {
-      const selectedState = stateName || state.selectedState;
-      const selectedCity = cityName || state.selectedCity;
-      const selectedVillage = villageName || state.village;
+  const fetchWeather = useCallback(async () => {
+    if (!manualLocation.stateCode && !manualLocation.state) {
+      toast.error("Please select State and District");
+      return;
+    }
+    if (!manualLocation.districtCode && !manualLocation.district) {
+      toast.error("Please select District");
+      return;
+    }
 
-      if (!selectedState || !selectedCity) {
-        toast.error("Please select State and City");
-        return;
-      }
+    dispatch({ type: "SET_LOADING", payload: true });
+    dispatch({ type: "SET_WEATHER", payload: null });
 
-      dispatch({ type: "SET_LOADING", payload: true });
-      dispatch({ type: "SET_WEATHER", payload: null });
+    const params = {};
+    if (manualLocation.stateCode) params.stateCode = manualLocation.stateCode;
+    if (manualLocation.districtCode) params.districtCode = manualLocation.districtCode;
+    if (manualLocation.subdistrictCode) params.subdistrictCode = manualLocation.subdistrictCode;
+    if (manualLocation.state) params.state = manualLocation.state;
+    if (manualLocation.district) params.city = manualLocation.district;
+    if (manualLocation.village?.trim()) params.village = manualLocation.village.trim();
 
-      const params = new URLSearchParams({
-        state: selectedState,
-        city: selectedCity,
-        ...(selectedVillage.trim() && { village: selectedVillage.trim() }),
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.WEATHER, { params });
+      dispatch({
+        type: "SET_WEATHER",
+        payload: response.data,
       });
+    } catch (err) {
+      const msg =
+        err.response?.data?.message || "Failed to fetch weather.";
+      toast.error(msg);
+    } finally {
+      dispatch({
+        type: "SET_LOADING",
+        payload: false,
+      });
+    }
+  }, [manualLocation]);
 
-      try {
-        const res = await fetch(
-          `${BASE_URL}${API_ENDPOINTS.WEATHER}?${params.toString()}`,
-        );
-
-        if (!res.ok) throw new Error();
-
-        const data = await res.json();
-
-        dispatch({
-          type: "SET_WEATHER",
-          payload: data,
-        });
-      } catch (err) {
-        toast.error("Failed to fetch weather.");
-      } finally {
-        dispatch({
-          type: "SET_LOADING",
-          payload: false,
-        });
-      }
-    },
-    [state.selectedState, state.selectedCity, state.village],
-  );
+  // Preserve independent current-location weather without overwriting manual farm/weather selection
   const fetchCurrentLocationWeather = async () => {
     if (!navigator.geolocation) return;
 
@@ -74,51 +80,47 @@ export const useLocationWeather = () => {
       async ({ coords }) => {
         try {
           const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}`,
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}`
           );
 
           const data = await res.json();
+          const detectedState = data?.address?.state;
+          const detectedCity =
+            data?.address?.city ||
+            data?.address?.town ||
+            data?.address?.county ||
+            data?.address?.state_district;
 
-          const state = data.address.state;
-          const city =
-            data.address.city ||
-            data.address.town ||
-            data.address.county ||
-            data.address.state_district;
+          if (!detectedState || !detectedCity) return;
 
-          handleStateChange(state);
-
-          dispatch({
-            type: "SET_CITY",
-            payload: city,
+          const weatherRes = await axiosInstance.get(API_ENDPOINTS.WEATHER, {
+            params: {
+              state: detectedState,
+              city: detectedCity,
+            },
           });
-
-          const params = new URLSearchParams({
-            state,
-            city,
-          });
-
-          const weatherRes = await fetch(
-            `${BASE_URL}${API_ENDPOINTS.WEATHER}?${params.toString()}`,
-          );
-
-          if (!weatherRes.ok) return;
-
-          const weather = await weatherRes.json();
 
           dispatch({
             type: "SET_CURRENT_WEATHER",
-            payload: weather,
+            payload: weatherRes.data,
           });
         } catch (err) {
           console.log(err);
         }
       },
-      (err) => console.log(err),
+      (err) => console.log(err)
     );
   };
+
   useEffect(() => {
     fetchCurrentLocationWeather();
   }, []);
-  return { state, dispatch, handleStateChange, fetchWeather };
+
+  return {
+    state,
+    dispatch,
+    manualLocation,
+    handleManualLocationChange,
+    fetchWeather,
+  };
 };

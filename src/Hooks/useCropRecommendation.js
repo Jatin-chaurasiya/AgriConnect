@@ -173,8 +173,12 @@ export const useCropRecommendation = () => {
 
       const requestPayload = {
         farmerDetails: {
+          ...(state.formData.stateCode ? { stateCode: state.formData.stateCode } : {}),
           state: state.formData.state,
+          ...(state.formData.districtCode ? { districtCode: state.formData.districtCode } : {}),
           district: state.formData.district,
+          ...(state.formData.subdistrictCode ? { subdistrictCode: state.formData.subdistrictCode } : {}),
+          ...(state.formData.subdistrict ? { subdistrict: state.formData.subdistrict } : {}),
           village: state.formData.village || "",
           season: state.formData.season,
           soilType: state.formData.soilType,
@@ -344,6 +348,13 @@ export const useCropRecommendation = () => {
 
   // ================= Reset =================
 
+  const handleLocationChange = useCallback((loc) => {
+    dispatch({
+      type: "SET_LOCATION",
+      payload: loc,
+    });
+  }, []);
+
   const handleReset = useCallback(() => {
     dispatch({
       type: "RESET",
@@ -353,6 +364,7 @@ export const useCropRecommendation = () => {
   return {
     state,
     dispatch,
+    handleLocationChange,
     handleSubmit,
     handleGenerateCropPlanner,
     handleRetryCropPlanner,
